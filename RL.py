@@ -10,7 +10,8 @@ import random
 
 def learn_Q(env, n_sims, gamma = 1, omega = 0.77, epsilon = 0.05,
             init_val = 0.0, Q_init = None, episode_file = None,
-            warmup=10000):
+            warmup=10000,
+            c=1.0, epsilon_decay=False):
     """
     gamma: discount factor
     omega: polynomial learning rate parameter (Even-Dar & Mansour, 2003)
@@ -42,7 +43,15 @@ def learn_Q(env, n_sims, gamma = 1, omega = 0.77, epsilon = 0.05,
         state = env.reset()
         while not done:
             #Here you cans switch between decaying exploration and constant exploration
-            explore = random.random() < epsilon 
+            # Exploration strategy
+            if epsilon_decay:
+                n_state = state_action_count[state].sum()
+                current_epsilon = epsilon / (1 + n_state)
+            else:
+                current_epsilon = epsilon
+
+            explore = random.random() < current_epsilon
+            # explore = random.random() < epsilon
             #explore = random.random() < (epsilon / (1 + state_action_count[state].sum()))
             if state not in Q or explore:
                 # Take a random action
@@ -59,9 +68,24 @@ def learn_Q(env, n_sims, gamma = 1, omega = 0.77, epsilon = 0.05,
     #######################################################################
             # YOUR CODE HERE
             # Compute the learning rate and update the Q-function 
+            # Compute the learning rate
+            n = state_action_count[state][action]
+            alpha = c / (n ** omega)
 
+            # Compute the TD target
+            if done:
+                target = action_reward
+            else:
+                next_q = Q.get(
+                    state2,
+                    np.full(env.action_space.n, init_val)
+                )
+                target = action_reward + gamma * np.max(next_q)
 
-
+            # Update the action-value function
+            Q[state][action] += alpha * (
+                    target - Q[state][action]
+            )
     #######################################################################
             # Update state and episode reward
             state = state2
