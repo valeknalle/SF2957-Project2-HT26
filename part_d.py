@@ -20,7 +20,7 @@ def greedy_value_function(Q):
 def main(): 
     seed = 2026
     decks = 6
-    episodes = 10_000_000
+    episodes = 4*10**6
 
     gamma = 1
     epsilon = 0.05

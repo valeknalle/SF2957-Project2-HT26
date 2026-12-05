@@ -42,10 +42,14 @@ def plot_value_function(V, title="Value Function",
             shading="nearest"
         )
         ax.set_title(title, size=32)
-        ax.set_xticks(np.unique(X))
         ax.set_xlabel("Player Sum", size= 22)
         ax.set_ylabel("Dealer Showing", size=22)
-        ax.set_yticks(np.unique(Y))
+        ax.set_xticks(np.arange(X.min() - 0.5, X.max() + 1, 1),
+              minor=True)
+        ax.set_yticks(np.arange(Y.min() - 0.5, Y.max() + 1, 1),
+                    minor=True)
+        ax.grid(which="minor", color="black", linewidth=0.5)
+        ax.tick_params(which="minor", length=0)
         ax.tick_params(axis="both", labelsize=18)
         return mesh
 
@@ -80,8 +84,7 @@ def plot_value_function(V, title="Value Function",
     )
     if policy:
         cbar.set_ticks([0, 1])
-        cbar.set_ticklabels(["Stick", "Hit"], size=22)
-        ax_no_ace.set_xticks([])
+        cbar.set_ticklabels(["Stay", "Hit"], size=22)
         ax_no_ace.set_xlabel("")
     else:
         cbar.set_label("Value", size=22)
