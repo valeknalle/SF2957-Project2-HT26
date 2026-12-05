@@ -10,7 +10,7 @@ from mpl_toolkits.mplot3d import Axes3D
 
 def plot_value_function(V, title="Value Function",
                         directory = None, file_name = None,
-                        show = False):
+                        show = False, policy=False):
     """
     Plots the value function as a surface plot.
 
@@ -26,32 +26,73 @@ def plot_value_function(V, title="Value Function",
     X, Y = np.meshgrid(x_range, y_range)
 
     # Find value for all (x, y) coordinates
-    Z_noace = np.apply_along_axis(lambda _: V[(_[0], _[1], False)], 2,
+    Z_noace = np.apply_along_axis(lambda _: V.get((_[0], _[1], False), np.nan), 2,
                                   np.dstack([X, Y]))
-    Z_ace = np.apply_along_axis(lambda _: V[(_[0], _[1], True)], 2,
+    Z_ace = np.apply_along_axis(lambda _: V.get((_[0], _[1], True), np.nan), 2,
                                 np.dstack([X, Y]))
+    def plot_policy(X, Y, Z, title, fig, ax):
+        cmap = matplotlib.colors.ListedColormap(["steelblue", "indianred"])
+        norm = matplotlib.colors.BoundaryNorm(
+            [-0.5, 0.5, 1.5], cmap.N
+        )
+        mesh = ax.pcolormesh(
+            X, Y, Z,
+            cmap=cmap,
+            norm=norm,
+            shading="nearest"
+        )
+        ax.set_title(title, size=32)
+        ax.set_xticks(np.unique(X))
+        ax.set_xlabel("Player Sum", size= 22)
+        ax.set_ylabel("Dealer Showing", size=22)
+        ax.set_yticks(np.unique(Y))
+        ax.tick_params(axis="both", labelsize=18)
+        return mesh
 
-    def plot_surface(X, Y, Z, title, usable_ace):
-        fig = plt.figure(figsize=(20, 10))
-        ax = fig.add_subplot(111, projection='3d')
+    def plot_surface(X, Y, Z, title, fig, ax):
         surf = ax.plot_surface(X, Y, Z, rstride=1, cstride=1,
-                               cmap=matplotlib.cm.coolwarm, vmin=-1.0, vmax=1.5)
-        ax.set_xlabel('Player Sum', size=22)
-        ax.set_ylabel('Dealer Showing', size=22)
-        ax.set_zlabel('Value', size=22)
-        ax.set_title(title, size=22)
+                               cmap=matplotlib.cm.viridis, vmin=-1.0, vmax=1.5)
+        ax.set_xlabel('Player Sum', size=22, labelpad = 20)
+        ax.set_ylabel('Dealer Showing', size=22, labelpad=20)
+        ax.set_zlim([-1.0, 1.5])
+        ax.set_zlabel('Value', size=22, labelpad=8)
+        ax.set_title(title, size=32)
         ax.view_init(ax.elev, -120)
-        fig.colorbar(surf)
-        if file_name:
-            fig.savefig(directory + usable_ace + file_name, bbox_inches = 'tight')
-        if show:
-            fig.show()
-        plt.close(fig)
+        ax.tick_params(axis="both", labelsize=18)
+        return surf
+        
+    plotting_method = plot_policy if policy else plot_surface
+    projection = None if policy else "3d"
+    fig, (ax_no_ace, ax_ace) = plt.subplots(
+        nrows=2,
+        ncols=1,
+        subplot_kw={"projection" : projection},
+        layout="constrained",
+        figsize=(10, 20))
+    mappable = plotting_method(X, Y, Z_noace, "No Ace", fig, ax_no_ace)
 
-    plot_surface(X, Y, Z_noace, "{} (No Usable Ace)".format(title),
-                 usable_ace = "noace_")
-    plot_surface(X, Y, Z_ace, "{} (Usable Ace)".format(title),
-                 usable_ace = "ace_")
+    cbar = fig.colorbar(
+    mappable,
+    ax=[ax_no_ace, ax_ace],
+    location="right",
+    pad=0.03,
+    shrink=0.8
+    )
+    if policy:
+        cbar.set_ticks([0, 1])
+        cbar.set_ticklabels(["Stick", "Hit"], size=22)
+        ax_no_ace.set_xticks([])
+        ax_no_ace.set_xlabel("")
+    else:
+        cbar.set_label("Value", size=22)
+
+    
+    plotting_method(X, Y, Z_ace, "Ace", fig, ax_ace)
+
+    plt.savefig(directory + file_name, dpi=800, bbox_inches = 'tight')
+
+    if show:
+        fig.show()
 
 
 def plot_avg_reward_episode(path, env_types, ndecks):
