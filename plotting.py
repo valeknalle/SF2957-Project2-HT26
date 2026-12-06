@@ -14,7 +14,9 @@ def plot_value_function(V, title="Value Function",
     """
     Plots the value function as a surface plot.
 
-    code copied from: https://github.com/dennybritz/reinforcement-learning/blob/master/lib/plotting.py
+    code initially copied from:
+    https://github.com/dennybritz/reinforcement-learning/blob/master/lib/plotting.py
+    Some additions made to allow for plotting a policy
     """
     min_x = min(k[0] for k in V.keys())
     max_x = max(k[0] for k in V.keys())
@@ -26,11 +28,18 @@ def plot_value_function(V, title="Value Function",
     X, Y = np.meshgrid(x_range, y_range)
 
     # Find value for all (x, y) coordinates
-    Z_noace = np.apply_along_axis(lambda _: V.get((_[0], _[1], False), np.nan), 2,
-                                  np.dstack([X, Y]))
-    Z_ace = np.apply_along_axis(lambda _: V.get((_[0], _[1], True), np.nan), 2,
-                                np.dstack([X, Y]))
+    Z_noace = np.apply_along_axis(
+        lambda _: V.get((_[0], _[1], False), np.nan),
+        2,
+        np.dstack([X, Y]))
+    Z_ace = np.apply_along_axis(
+        lambda _: V.get((_[0], _[1], True), np.nan),
+        2,
+        np.dstack([X, Y]))
     def plot_policy(X, Y, Z, title, fig, ax):
+        """"
+        Plots a policy as a red-blue colormapped table
+        """
         cmap = matplotlib.colors.ListedColormap(["steelblue", "indianred"])
         norm = matplotlib.colors.BoundaryNorm(
             [-0.5, 0.5, 1.5], cmap.N
@@ -54,6 +63,9 @@ def plot_value_function(V, title="Value Function",
         return mesh
 
     def plot_surface(X, Y, Z, title, fig, ax):
+        """
+        Plots value function as a 3d surface
+        """
         surf = ax.plot_surface(X, Y, Z, rstride=1, cstride=1,
                                cmap=matplotlib.cm.viridis, vmin=-1.0, vmax=1.5)
         ax.set_xlabel('Player Sum', size=22, labelpad = 20)

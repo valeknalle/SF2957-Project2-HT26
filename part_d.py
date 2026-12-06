@@ -20,7 +20,7 @@ def greedy_value_function(Q):
 def main(): 
     seed = 2026
     decks = 6
-    episodes = 4*10**6
+    episodes = 2*10**7
 
     gamma = 1
     epsilon = 0.05
@@ -74,7 +74,10 @@ def main():
             omega=method["omega"],
             epsilon=method["epsilon"],
             init_val=0.0,
-            episode_file=str("data/episode" + method["name"].replace(' ', '') + ".csv"),
+            episode_file=str(
+                "data/episode" +
+                method["name"].replace(' ', '') +
+                ".csv"),
             c=method["c"],
             epsilon_decay=method["epsilon_decay"]
         )
@@ -84,8 +87,17 @@ def main():
         
         policy = greedy_policy(Q)
         value_function = greedy_value_function(Q)
-        plot_value_function(policy, directory="figures/", file_name=method["name"].replace(" ", "") + "_policy.pdf", policy=True)
-        plot_value_function(value_function, directory="figures/", file_name=method["name"].replace(" ", "") + "_value.pdf")
+        plot_value_function(
+            policy, 
+            directory="figures/", 
+            file_name=method["name"].replace(" ", "") + 
+            "_policy.pdf", 
+            policy=True)
+        plot_value_function(
+            value_function, 
+            directory="figures/", 
+            file_name=method["name"].replace(" ", "") +
+            "_value.pdf")
 
 if __name__=='__main__':
     main()
